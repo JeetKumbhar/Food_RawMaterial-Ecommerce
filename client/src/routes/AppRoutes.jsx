@@ -3,12 +3,14 @@ import AdminLayout from '../layouts/AdminLayout'
 import CustomerLayout from '../layouts/CustomerLayout'
 import ComponentPreview from '../pages/ComponentPreview'
 import AdminPreview from '../pages/admin/AdminPreview'
+import { About, Contact } from '../components/customer/HomeSections'
+import Home from '../pages/customer/Home'
 import NotFound from '../pages/NotFound'
 import Placeholder from '../pages/Placeholder'
 
 const customer = [
-  ['/', 'Home'], ['/products', 'Products'], ['/products/:slug', 'Product details'],
-  ['/about', 'About'], ['/contact', 'Contact'], ['/cart', 'Cart'],
+  ['/products', 'Products'], ['/products/:slug', 'Product details'],
+  ['/cart', 'Cart'],
   ['/checkout', 'Checkout'], ['/order-confirmation', 'Order confirmation'],
 ]
 
@@ -21,6 +23,9 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<CustomerLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         {customer.map(([path, title]) => (
           <Route key={path} path={path} element={<Placeholder title={title} />} />
         ))}
