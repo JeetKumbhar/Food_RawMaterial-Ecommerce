@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import AdminLayout from '../layouts/AdminLayout'
 import CustomerLayout from '../layouts/CustomerLayout'
 import ComponentPreview from '../pages/ComponentPreview'
+import AdminPreview from '../pages/admin/AdminPreview'
 import NotFound from '../pages/NotFound'
 import Placeholder from '../pages/Placeholder'
 
@@ -28,6 +29,8 @@ export default function AppRoutes() {
       </Route>
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Placeholder title="Admin dashboard" />} />
+        <Route path="preview" element={<AdminPreview />} />
+        <Route path="*" element={<NotFound />} />
         {admin.map(([path, title]) => (
           <Route key={path} path={path} element={<Placeholder title={title} />} />
         ))}
