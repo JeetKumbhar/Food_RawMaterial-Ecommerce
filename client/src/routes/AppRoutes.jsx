@@ -1,8 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AdminLayout from '../layouts/AdminLayout'
 import CustomerLayout from '../layouts/CustomerLayout'
-import ComponentPreview from '../pages/ComponentPreview'
-import AdminPreview from '../pages/admin/AdminPreview'
 import { About, Contact } from '../components/customer/HomeSections'
 import Home from '../pages/customer/Home'
 import ProductDetails from '../pages/customer/ProductDetails'
@@ -25,14 +23,13 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/about" element={<About heading="h1" />} />
+        <Route path="/contact" element={<Contact heading="h1" />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:slug" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
-        <Route path="/preview" element={<ComponentPreview />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="/admin/login" element={<Login />} />
@@ -44,7 +41,6 @@ export default function AppRoutes() {
           <Route path="orders/:orderId" element={<OrderDetails />} />
           <Route path="customers" element={<Customers />} />
           <Route path="settings" element={<Settings />} />
-          <Route path="preview" element={<AdminPreview />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

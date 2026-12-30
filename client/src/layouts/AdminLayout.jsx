@@ -1,5 +1,6 @@
+import ErrorBoundary from '../components/common/ErrorBoundary'
 import { useEffect, useRef } from 'react'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import AdminNav from '../components/admin/AdminNav'
 import Logo from '../components/common/Logo'
@@ -9,6 +10,7 @@ export default function AdminLayout() {
   const drawer = useRef(null)
   const close = () => drawer.current?.close()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const logOut = () => {
     signOut()
     navigate('/admin/login')
@@ -44,7 +46,7 @@ export default function AdminLayout() {
           <Link to="/" className="ml-auto font-semibold text-primary underline">View store</Link>
           <button type="button" onClick={logOut} className="min-h-11 font-semibold underline">Log out</button>
         </header>
-        <main className="p-4 lg:p-8"><Outlet /></main>
+        <main className="p-4 lg:p-8"><ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
       </div>
     </div>
   )

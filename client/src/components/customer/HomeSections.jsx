@@ -43,19 +43,19 @@ export function HowOrderingWorks() {
   )
 }
 
-export function About() {
+export function About({ heading: Heading = 'h2' }) {
   return (
     <section className="flex max-w-2xl flex-col gap-3">
-      <h2 className="text-3xl font-extrabold">About the business</h2>
+      <Heading className="text-3xl font-extrabold">About the business</Heading>
       <p className="text-muted">We supply onions, potatoes and garlic wholesale. The owner’s story, location and experience will go here.</p>
     </section>
   )
 }
 
-export function Contact() {
+export function Contact({ heading: Heading = 'h2' }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6">
-      <h2 className="text-3xl font-extrabold">Contact us</h2>
+      <Heading className="text-3xl font-extrabold">Contact us</Heading>
       <ContactDetails />
     </section>
   )

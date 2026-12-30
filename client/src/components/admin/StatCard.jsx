@@ -5,7 +5,7 @@ export default function StatCard({ label, value, icon: Icon }) {
         <p className="text-sm font-semibold">{label}</p>
         {Icon && <Icon className="size-5" aria-hidden="true" />}
       </div>
-      <p className="mt-2 text-2xl font-extrabold">{value}</p>
+      <p className="mt-2 wrap-break-word text-xl sm:text-2xl font-extrabold">{value}</p>
     </div>
   )
 }
