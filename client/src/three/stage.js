@@ -27,6 +27,7 @@ export function createStage(options) {
     scene.traverse((o) => {
       o.geometry?.dispose()
       o.material?.map?.dispose()
+      o.material?.bumpMap?.dispose()
       o.material?.dispose()
     })
     environment.dispose()

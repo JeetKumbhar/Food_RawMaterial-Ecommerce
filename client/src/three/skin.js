@@ -1,4 +1,5 @@
-// Skin detail is calculated per pixel from 3D noise: no image files, no seams, sharp at any size.
+// Skin detail is painted once into textures on the graphics chip, then reused every frame.
+// Computing it live for every pixel was the main cause of lag.
 import * as THREE from 'three'
 
 const NOISE = /* glsl */ `
@@ -23,25 +24,50 @@ float fibre(vec3 d, float around, float along) {
 }
 `
 
+// Heights are tiny, so they are scaled up to use the texture's range
+const HEIGHT_SCALE = 30
+
+const VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }'
+
 // surface must define: void surface(vec3 d, out vec3 col, out float height, out float rough)
-export function skinMaterial(name, surface, options, uniforms = {}) {
-  const material = new THREE.MeshPhysicalMaterial(options)
-  material.customProgramCacheKey = () => name
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms)
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 dir;\nvarying vec3 vDir;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDir = dir;')
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vDir;\n${NOISE}\n${surface}`)
-      .replace('#include <color_fragment>', 'vec3 sCol; float sHeight; float sRough;\nsurface(normalize(vDir), sCol, sHeight, sRough);\ndiffuseColor.rgb = sCol;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = sRough;')
-      .replace('#include <normal_fragment_maps>', `
-        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-        vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-        float det = dot(sx, r1);
-        vec3 grad = sign(det) * (dFdx(sHeight) * r1 + dFdy(sHeight) * r2);
-        normal = normalize(abs(det) * normal - grad);`)
+export async function skinMaterial(renderer, surface, size, options, uniforms = {}) {
+  const bake = new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, detail: { value: false } },
+    vertexShader: VERTEX,
+    fragmentShader: `uniform bool detail; varying vec2 vUv; ${NOISE} ${surface}
+      void main() {
+        float phi = vUv.x * 6.28318530718, theta = (1.0 - vUv.y) * 3.14159265359;
+        vec3 d = vec3(-cos(phi) * sin(theta), cos(theta), sin(phi) * sin(theta));
+        vec3 col; float height; float rough;
+        surface(d, col, height, rough);
+        gl_FragColor = detail ? vec4(height * ${HEIGHT_SCALE}.0 + 0.5, rough, 0.0, 1.0) : vec4(col, 1.0);
+      }`,
+  })
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bake)
+  const camera = new THREE.Camera()
+  // Lets the browser compile in the background instead of freezing the page
+  await renderer.compileAsync(quad, camera)
+
+  const paint = (isDetail, settings) => {
+    const target = new THREE.WebGLRenderTarget(size, size / 2, {
+      depthBuffer: false,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      wrapS: THREE.RepeatWrapping,
+      anisotropy: 4,
+      ...settings,
+    })
+    bake.uniforms.detail.value = isDetail
+    renderer.setRenderTarget(target)
+    renderer.render(quad, camera)
+    renderer.setRenderTarget(null)
+    return target.texture
   }
-  return material
+  const map = paint(false, { colorSpace: THREE.SRGBColorSpace })
+  const relief = paint(true, { type: THREE.HalfFloatType })
+  quad.geometry.dispose()
+  bake.dispose()
+
+  // The relief texture holds height in red (used for bumps) and roughness in green
+  return new THREE.MeshPhysicalMaterial({ map, bumpMap: relief, bumpScale: 2.5, roughnessMap: relief, roughness: 1, ...options })
 }

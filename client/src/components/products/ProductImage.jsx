@@ -14,6 +14,6 @@ export default function ProductImage({ src, alt, className, lazy = true }) {
   }
 
   return (
-    <img src={src} alt={alt} loading={lazy ? 'lazy' : 'eager'} onError={() => setFailed(true)} className={cn('object-cover', className)} />
+    <img src={src} alt={alt} loading={lazy ? 'lazy' : 'eager'} decoding="async" onError={() => setFailed(true)} className={cn('object-cover', className)} />
   )
 }

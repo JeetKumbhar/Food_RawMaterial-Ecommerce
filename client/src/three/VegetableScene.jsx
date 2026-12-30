@@ -27,11 +27,22 @@ function createShadow() {
   )
 }
 
-export default function VegetableScene({ onError }) {
+// Gives the browser a turn to paint and handle input between heavy steps
+const breathe = () => new Promise((done) => (window.requestIdleCallback ?? window.setTimeout)(done, { timeout: 200 }))
+
+function chooseQuality() {
+  const modest = window.matchMedia('(max-width: 767px)').matches || (navigator.deviceMemory ?? 8) <= 4
+  return modest
+    ? { segments: [128, 96], texture: 768, pixelRatio: 1.25 }
+    : { segments: [160, 120], texture: 1024, pixelRatio: 1.75 }
+}
+
+export default function VegetableScene({ onReady, onError }) {
   const host = useRef(null)
 
   useEffect(() => {
     const element = host.current
+    const quality = chooseQuality()
     let stage
     try {
       stage = createStage({ powerPreference: 'low-power' })
@@ -43,26 +54,46 @@ export default function VegetableScene({ onError }) {
     const canvas = renderer.domElement
     canvas.className = 'block size-full'
     element.appendChild(canvas)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+    let pixelRatio = Math.min(window.devicePixelRatio, quality.pixelRatio)
+    renderer.setPixelRatio(pixelRatio)
 
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animations = gsap.context(() => {})
+    const tweens = []
     const rig = new THREE.Group()
     scene.add(rig)
-    const items = LAYOUT.map((item) => {
-      const holder = new THREE.Group()
-      const floater = new THREE.Group()
-      const model = item.create()
-      model.rotation.set(...item.turn)
-      model.scale.setScalar(item.scale)
-      floater.add(model)
-      holder.add(floater)
-      holder.position.set(...item.at)
-      const shadow = createShadow()
-      shadow.position.set(item.at[0], item.at[1] - 1.22 * item.scale, item.at[2] - 0.3)
-      rig.add(holder, shadow)
-      return { ...item, holder, floater, shadow }
-    })
+
+    let cancelled = false
+    let visible = true
+    let drawn = 0
+    let slow = 0
+    let samples = 0
+    let previous = 0
 
     const render = () => renderer.render(scene, camera)
+
+    // One loop for the whole scene, capped at 60 frames a second
+    const frame = () => {
+      const now = performance.now()
+      if (now - drawn < 15) return
+      drawn = now
+      render()
+      // If frames are consistently slow, lower the resolution
+      const gap = now - previous
+      previous = now
+      if (gap > 200) return
+      samples += 1
+      if (gap > 24) slow += 1
+      if (samples < 90) return
+      if (slow > 45 && pixelRatio > 1) {
+        pixelRatio = Math.max(1, pixelRatio - 0.25)
+        renderer.setPixelRatio(pixelRatio)
+        resize()
+      }
+      samples = 0
+      slow = 0
+    }
+
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = element
       if (!w || !h) return
@@ -75,63 +106,89 @@ export default function VegetableScene({ onError }) {
     sizes.observe(element)
     resize()
 
-    let loop
-    let onPointer
-    let visible = true
-    const media = gsap.matchMedia()
-
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      loop = gsap.timeline()
-      items.forEach(({ holder, floater, shadow, float, time, spin }, i) => {
-        const delay = 0.35 + i * 0.18
-        // Entrance
-        loop.from(holder.scale, { x: 0.2, y: 0.2, z: 0.2, duration: 1.2, ease: 'back.out(1.4)' }, delay)
-        loop.from(holder.position, { y: '-=1.2', duration: 1.3, ease: 'power3.out' }, delay)
-        loop.from(holder.rotation, { y: -2.2, duration: 1.6, ease: 'power3.out' }, delay)
-        loop.from(shadow.material, { opacity: 0, duration: 1.2 }, delay)
-        // Endless floating, each at its own pace
+    const animate = ({ float, time, spin }, index, holder, floater, shadow) => {
+      animations.add(() => {
         const forever = { repeat: -1, yoyo: true, ease: 'sine.inOut' }
-        loop.fromTo(floater.position, { y: 0, x: 0 }, { y: float, x: i === 1 ? 0.08 : 0, duration: time, ...forever }, delay + 1)
-        loop.fromTo(floater.rotation, { y: 0, x: 0, z: 0 }, { y: spin, duration: time * 1.7, ...forever }, delay + 1)
-        loop.to(floater.rotation, { x: 0.1 * (i - 1), z: i === 1 ? -0.09 : 0.07, duration: time * 1.25, ...forever }, delay + 1)
+        tweens.push(
+          gsap.from(holder.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 0.8, ease: 'back.out(1.4)' }),
+          gsap.from(holder.position, { y: '-=0.6', duration: 0.8, ease: 'power3.out' }),
+          gsap.from(holder.rotation, { y: -1.2, duration: 1.1, ease: 'power3.out' }),
+          gsap.from(shadow.material, { opacity: 0, duration: 0.8 }),
+          gsap.to(floater.position, { y: float, x: index === 1 ? 0.08 : 0, duration: time, ...forever }),
+          gsap.to(floater.rotation, { y: spin, duration: time * 1.7, ...forever }),
+          gsap.to(floater.rotation, { x: 0.1 * (index - 1), z: index === 1 ? -0.09 : 0.07, duration: time * 1.25, ...forever }),
+        )
       })
+    }
 
-      if (window.matchMedia('(pointer: fine)').matches) {
+    // Each vegetable appears as soon as it is ready, without waiting for the others
+    const load = async () => {
+      for (const [index, item] of LAYOUT.entries()) {
+        await breathe()
+        if (cancelled) return
+        try {
+          const model = await item.create({ renderer, ...quality })
+          if (cancelled) return
+          model.rotation.set(...item.turn)
+          model.scale.setScalar(item.scale)
+          await renderer.compileAsync(model, camera, scene)
+          if (cancelled) return
+          const holder = new THREE.Group()
+          const floater = new THREE.Group()
+          floater.add(model)
+          holder.add(floater)
+          holder.position.set(...item.at)
+          const shadow = createShadow()
+          shadow.position.set(item.at[0], item.at[1] - 1.22 * item.scale, item.at[2] - 0.3)
+          rig.add(holder, shadow)
+          if (!still) animate(item, index, holder, floater, shadow)
+          render()
+          onReady()
+        } catch (error) {
+          if (!cancelled) console.warn('A vegetable could not be drawn', error)
+        }
+      }
+    }
+    load()
+
+    let onPointer
+    if (!still && window.matchMedia('(pointer: fine)').matches) {
+      animations.add(() => {
         const turnY = gsap.quickTo(rig.rotation, 'y', { duration: 0.9, ease: 'power3.out' })
         const turnX = gsap.quickTo(rig.rotation, 'x', { duration: 0.9, ease: 'power3.out' })
         onPointer = (e) => {
+          if (!visible) return
           turnY((e.clientX / window.innerWidth - 0.5) * 0.22)
           turnX((e.clientY / window.innerHeight - 0.5) * 0.14)
         }
-        window.addEventListener('pointermove', onPointer, { passive: true })
-      }
+      })
+      window.addEventListener('pointermove', onPointer, { passive: true })
+    }
 
-      gsap.ticker.add(render)
-      return () => {
-        gsap.ticker.remove(render)
-        if (onPointer) window.removeEventListener('pointermove', onPointer)
-      }
-    })
+    if (!still) gsap.ticker.add(frame)
 
-    // Stop drawing when the hero is scrolled out of view
+    // Stop all work when the hero is scrolled out of view
     const watcher = new IntersectionObserver(([entry]) => {
-      if (!loop || entry.isIntersecting === visible) return
+      if (entry.isIntersecting === visible) return
       visible = entry.isIntersecting
-      loop.paused(!visible)
-      if (visible) gsap.ticker.add(render)
-      else gsap.ticker.remove(render)
+      tweens.forEach((tween) => tween.paused(!visible))
+      if (still) return
+      if (visible) gsap.ticker.add(frame)
+      else gsap.ticker.remove(frame)
     })
     watcher.observe(element)
 
     return () => {
+      cancelled = true
       watcher.disconnect()
       sizes.disconnect()
-      media.revert()
-      gsap.ticker.remove(render)
+      gsap.ticker.remove(frame)
+      if (onPointer) window.removeEventListener('pointermove', onPointer)
+      animations.revert()
       dispose()
       canvas.remove()
     }
-  }, [onError])
+  }, [onReady, onError])
 
   return <div ref={host} className="size-full" />
 }

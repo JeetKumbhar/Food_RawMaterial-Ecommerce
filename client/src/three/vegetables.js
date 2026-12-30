@@ -1,6 +1,7 @@
 // Onion, potato and garlic built in code. Shapes follow photographs of real produce.
 import * as THREE from 'three'
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { skinMaterial } from './skin'
 
 const perlin = new ImprovedNoise()
@@ -11,19 +12,15 @@ const { smoothstep } = THREE.MathUtils
 const random = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
 
 // Turns a unit sphere into a vegetable. shape(direction) returns the new position.
-function body(shape, material) {
-  const [across, down] = [256, 200]
+function body(shape, material, [across, down]) {
   const geometry = new THREE.SphereGeometry(1, across, down)
   const position = geometry.attributes.position
-  const dir = new Float32Array(position.count * 3)
   const d = new THREE.Vector3()
   for (let i = 0; i < position.count; i++) {
     d.fromBufferAttribute(position, i).normalize()
-    d.toArray(dir, i * 3)
     const p = shape(d)
     position.setXYZ(i, p.x, p.y, p.z)
   }
-  geometry.setAttribute('dir', new THREE.BufferAttribute(dir, 3))
   geometry.computeVertexNormals()
   // Join the normals where the two edges of the sphere meet, to avoid a visible crease
   const normal = geometry.attributes.normal
@@ -62,11 +59,22 @@ function strand(points, radius, hex, flat = 1) {
     }
   }
   geometry.computeVertexNormals()
-  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.9 }))
+  const colour = new THREE.Color(hex)
+  const colours = new Float32Array(pos.count * 3)
+  for (let i = 0; i < pos.count; i++) colour.toArray(colours, i * 3)
+  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3))
+  return geometry
+}
+
+// All the strands of one vegetable are drawn in a single call
+function bundle(parts) {
+  const merged = mergeGeometries(parts)
+  parts.forEach((part) => part.dispose())
+  return new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }))
 }
 
 // A compact tuft of short dry roots under the bulb
-function roots(group, y, spread, count, length, seed, colors) {
+function roots(parts, y, spread, count, length, seed, colors) {
   const r = random(seed)
   for (let i = 0; i < count; i++) {
     const a = r() * Math.PI * 2
@@ -74,7 +82,7 @@ function roots(group, y, spread, count, length, seed, colors) {
     const [x, z] = [Math.cos(a) * s, Math.sin(a) * s]
     const l = length * (0.35 + r() * 0.65)
     const kink = () => (r() - 0.5) * length
-    group.add(strand([[x, y + 0.05, z], [x * 1.4 + kink(), y - l * 0.5, z * 1.4 + kink()], [x * 1.7 + kink(), y - l, z * 1.7 + kink()]], 0.009 + r() * 0.008, colors[i % colors.length]))
+    parts.push(strand([[x, y + 0.05, z], [x * 1.4 + kink(), y - l * 0.5, z * 1.4 + kink()], [x * 1.7 + kink(), y - l, z * 1.7 + kink()]], 0.009 + r() * 0.008, colors[i % colors.length]))
   }
 }
 
@@ -100,7 +108,7 @@ void surface(vec3 d, out vec3 col, out float height, out float rough) {
   rough = 0.42 + fbm(d * 6.0) * 0.18 + dry * 0.4;
 }`
 
-export function createOnion() {
+export async function createOnion({ renderer, segments, texture }) {
   const side = outline([[0, -0.84], [0.22, -0.9], [0.6, -0.81], [0.93, -0.55], [1.09, -0.14], [1.08, 0.24], [0.9, 0.58], [0.6, 0.82], [0.34, 0.99], [0.19, 1.14], [0.11, 1.27], [0, 1.3]])
   const bend = (y) => 0.2 * Math.pow(smoothstep(y, 0.5, 1.3), 2)
   const shape = (d) => {
@@ -110,20 +118,22 @@ export function createOnion() {
     return new THREE.Vector3(Math.cos(theta) * r + bend(y), y, Math.sin(theta) * r)
   }
   const group = new THREE.Group()
-  group.add(body(shape, skinMaterial('onion', ONION_SKIN, { clearcoat: 0.18, clearcoatRoughness: 0.38 })))
+  group.add(body(shape, await skinMaterial(renderer, ONION_SKIN, texture, { clearcoat: 0.18, clearcoatRoughness: 0.38 }), segments))
+  const parts = []
   // Twisted, dried skin at the neck
   const r = random(11)
   const tones = ['#7d2238', '#a4545a', '#c99a86', '#6b2330', '#b77a6c']
   for (let i = 0; i < 16; i++) {
     const a = r() * Math.PI * 2
     const [cx, cz] = [Math.cos(a), Math.sin(a)]
-    group.add(strand([[0.18 + cx * 0.07, 1.2, cz * 0.07], [0.23 + cx * 0.05, 1.32, cz * 0.05], [0.3 + cx * 0.14 + r() * 0.1, 1.34 + r() * 0.16, cz * 0.14]], 0.05, tones[i % tones.length], 0.3))
+    parts.push(strand([[0.18 + cx * 0.07, 1.2, cz * 0.07], [0.23 + cx * 0.05, 1.32, cz * 0.05], [0.3 + cx * 0.14 + r() * 0.1, 1.34 + r() * 0.16, cz * 0.14]], 0.05, tones[i % tones.length], 0.3))
   }
-  roots(group, -0.94, 0.2, 150, 0.16, 5, ['#8a6540', '#b08d62', '#5e4228', '#c4a47a'])
+  roots(parts, -0.94, 0.2, 150, 0.16, 5, ['#8a6540', '#b08d62', '#5e4228', '#c4a47a'])
+  group.add(bundle(parts))
   return group
 }
 
-export function createPotato() {
+export async function createPotato({ renderer, segments, texture }) {
   const r = random(29)
   // Eyes spread unevenly over the whole surface
   const eyes = Array.from({ length: 30 }, (_, i) => {
@@ -163,7 +173,7 @@ export function createPotato() {
     rough = 0.56 + noise(d * 9.0) * 0.16 + pit * 0.3;
   }`
   const group = new THREE.Group()
-  group.add(body(shape, skinMaterial('potato', skin, {}, { eyes: { value: eyes } })))
+  group.add(body(shape, await skinMaterial(renderer, skin, texture, {}, { eyes: { value: eyes } }), segments))
   return group
 }
 
@@ -191,7 +201,7 @@ void surface(vec3 d, out vec3 col, out float height, out float rough) {
   rough = 0.5 + noise(d * 7.0) * 0.18 + cut * 0.3;
 }`
 
-export function createGarlic() {
+export async function createGarlic({ renderer, segments, texture }) {
   // Squat bulb, long neck and a hollow cut top
   const side = outline([[0, -0.55], [0.45, -0.66], [0.89, -0.58], [1.16, -0.29], [1.17, 0.08], [0.95, 0.4], [0.62, 0.59], [0.37, 0.76], [0.25, 0.99], [0.2, 1.24], [0.18, 1.39], [0.13, 1.42], [0.08, 1.37], [0, 1.34]])
   const shape = (d) => {
@@ -206,7 +216,9 @@ export function createGarlic() {
     return new THREE.Vector3(Math.cos(theta) * r + lean, y + 0.05 * belly * smoothstep(-y, 0.2, 0.6) * -1, Math.sin(theta) * r)
   }
   const group = new THREE.Group()
-  group.add(body(shape, skinMaterial('garlic', GARLIC_SKIN, { clearcoat: 0.08, sheen: 0.25, sheenColor: new THREE.Color('#fff4e6') })))
-  roots(group, -0.72, 0.24, 120, 0.13, 77, ['#c2a57c', '#a5865c', '#dcc8a4'])
+  group.add(body(shape, await skinMaterial(renderer, GARLIC_SKIN, texture, { clearcoat: 0.08, sheen: 0.25, sheenColor: new THREE.Color('#fff4e6') }), segments))
+  const parts = []
+  roots(parts, -0.72, 0.24, 120, 0.13, 77, ['#c2a57c', '#a5865c', '#dcc8a4'])
+  group.add(bundle(parts))
   return group
 }

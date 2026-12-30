@@ -27,18 +27,28 @@ class SceneBoundary extends Component {
   }
 }
 
+// Soft shapes where the vegetables will appear
+function Placeholder({ hidden }) {
+  return ['left-[14%] top-[20%] size-[30%]', 'right-[12%] top-[36%] h-[22%] w-[32%]', 'left-[31%] bottom-[14%] size-[24%]'].map((spot) => (
+    <span key={spot} className={`absolute rounded-full bg-line blur-xl transition-opacity duration-500 ${spot} ${hidden ? 'opacity-0' : 'opacity-100'}`} />
+  ))
+}
+
 export default function HeroVisual() {
   const [failed, setFailed] = useState(false)
+  const [ready, setReady] = useState(false)
+  const onReady = useCallback(() => setReady(true), [])
   const onError = useCallback(() => setFailed(true), [])
 
   return (
     <div role="img" aria-label="Fresh onion, potato and garlic" className="relative mx-auto aspect-square w-full max-w-lg md:max-w-[min(32rem,calc(100dvh-12rem))]">
+      <Placeholder hidden={ready || failed} />
       {failed ? (
         <Pictures />
       ) : (
         <SceneBoundary>
           <Suspense fallback={null}>
-            <VegetableScene onError={onError} />
+            <VegetableScene onReady={onReady} onError={onError} />
           </Suspense>
         </SceneBoundary>
       )}
