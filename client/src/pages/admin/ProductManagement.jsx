@@ -54,7 +54,7 @@ export default function ProductManagement() {
     { key: 'bag', label: 'Bag (tick = available)', render: (p) => unitCell(p, 'bag') },
     { key: 'status', label: 'Status', render: (p) => (p.isActive ? 'Active' : 'Inactive') },
     { key: 'actions', label: 'Actions', render: (p) => (
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={() => setEditing(p)}>Edit</Button>
         <Button variant="secondary" onClick={() => toggleActive(p)}>{p.isActive ? 'Deactivate' : 'Activate'}</Button>
       </div>

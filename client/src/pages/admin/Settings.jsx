@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PageHeading from '../../components/admin/PageHeading'
+import ResetDemo from '../../components/admin/ResetDemo'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Select from '../../components/common/Select'
@@ -93,7 +94,7 @@ export default function Settings() {
       <section className={`${card} max-w-2xl`}>
         <h2 className="text-xl font-extrabold">Message preview (not sent)</h2>
         {preview
-          ? <p className="whitespace-pre-wrap break-words rounded-lg bg-green-50 p-3">{preview}</p>
+          ? <p className="whitespace-pre-wrap wrap-break-word rounded-lg bg-green-50 p-3">{preview}</p>
           : <p className="text-muted">No orders to preview.</p>}
       </section>
 
@@ -109,6 +110,7 @@ export default function Settings() {
         </ul>
         <p className="text-sm text-muted">The log illustrates the future screen using your current setting.</p>
       </section>
+      <ResetDemo />
     </div>
   )
 }

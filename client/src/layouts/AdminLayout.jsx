@@ -38,13 +38,13 @@ export default function AdminLayout() {
       </dialog>
 
       <div className="min-w-0">
-        <header className="flex h-16 items-center gap-3 border-b border-line bg-white px-4 lg:px-8">
-          <button type="button" aria-label="Open menu" onClick={() => drawer.current?.showModal()} className="grid size-11 place-items-center lg:hidden">
+        <header className="flex min-h-16 items-center gap-2 border-b border-line bg-white px-3 sm:gap-3 sm:px-4 lg:px-8">
+          <button type="button" aria-label="Open menu" onClick={() => drawer.current?.showModal()} className="grid size-11 shrink-0 place-items-center lg:hidden">
             <Menu aria-hidden="true" />
           </button>
-          <p className="font-semibold">Owner workspace (demo)</p>
-          <Link to="/" className="ml-auto font-semibold text-primary underline">View store</Link>
-          <button type="button" onClick={logOut} className="min-h-11 font-semibold underline">Log out</button>
+          <p className="min-w-0 truncate font-semibold"><span className="sm:hidden">Admin</span><span className="hidden sm:inline">Owner workspace (demo)</span></p>
+          <Link to="/" className="ml-auto whitespace-nowrap font-semibold text-primary underline">View store</Link>
+          <button type="button" onClick={logOut} className="min-h-11 whitespace-nowrap font-semibold underline">Log out</button>
         </header>
         <main className="p-4 lg:p-8"><ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
       </div>

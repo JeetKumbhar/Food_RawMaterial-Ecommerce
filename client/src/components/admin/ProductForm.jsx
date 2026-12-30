@@ -75,12 +75,12 @@ export default function ProductForm({ product, onSave, onCancel }) {
       <Input label="Product image" type="file" accept="image/*" error={errors.image} onChange={chooseImage} />
       <ProductImage key={form.image} src={form.image} alt="Image preview" className="size-32 rounded-lg" />
 
-      <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-3">
+      <fieldset className="flex min-w-0 flex-col gap-2 rounded-lg border border-line p-3">
         <legend className="px-1 font-semibold">KG</legend>
         {check('kgEnabled', 'Sell by KG')}
         {form.kgEnabled && <>{field('kgPrice', 'Price per KG (₹)', price)}{check('kgAvailable', 'KG available')}</>}
       </fieldset>
-      <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-3">
+      <fieldset className="flex min-w-0 flex-col gap-2 rounded-lg border border-line p-3">
         <legend className="px-1 font-semibold">Bag</legend>
         {check('bagEnabled', 'Sell by bag')}
         {form.bagEnabled && <>{field('bagPrice', 'Price per bag (₹)', price)}{field('bagWeight', 'Bag weight (KG)', price)}{check('bagAvailable', 'Bag available')}</>}

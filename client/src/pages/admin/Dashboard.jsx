@@ -29,13 +29,13 @@ export default function Dashboard() {
         <Link to="/admin/products" className={buttonClass()}>Manage products</Link>
         <Link to="/admin/orders" className={buttonClass('secondary')}>View orders</Link>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section className="rounded-xl border border-line bg-white p-4">
           <h2 className="mb-3 font-extrabold">Order status</h2>
           {STATUSES.map((s) => (
             <div key={s} className="flex items-center gap-3 py-1">
-              <span className="w-24 text-sm">{s}</span>
-              <meter className="flex-1" min="0" max={stats.total || 1} value={stats.byStatus[s]} aria-label={s} />
+              <span className="w-20 shrink-0 text-sm">{s}</span>
+              <meter className="min-w-0 flex-1" min="0" max={stats.total || 1} value={stats.byStatus[s]} aria-label={s} />
               <span className="w-6 text-right text-sm">{stats.byStatus[s]}</span>
             </div>
           ))}

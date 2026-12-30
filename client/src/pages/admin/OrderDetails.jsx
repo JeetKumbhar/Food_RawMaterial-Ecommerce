@@ -28,7 +28,7 @@ export default function OrderDetails() {
     <div className="flex flex-col gap-6">
       <Breadcrumb items={[{ label: 'Orders', to: '/admin/orders' }, { label: order.orderNumber }]} />
       <PageHeading title={order.orderNumber} action={<StatusBadge status={order.status} />} />
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         <section className={card}>
           <h2 className="font-extrabold">Customer and delivery</h2>
           <p>{c.name}, {c.mobile}</p>
