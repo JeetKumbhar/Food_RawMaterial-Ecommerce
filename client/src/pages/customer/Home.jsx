@@ -1,4 +1,3 @@
-import { MotionConfig } from 'framer-motion'
 import Hero from '../../components/customer/Hero'
 import { About, Benefits, Contact, HowOrderingWorks } from '../../components/customer/HomeSections'
 import ProductCard from '../../components/products/ProductCard'
@@ -6,7 +5,6 @@ import { getProducts } from '../../services/productService'
 
 export default function Home() {
   return (
-    <MotionConfig reducedMotion="user">
       <div className="flex flex-col gap-16">
         <Hero />
         <section className="flex flex-col gap-6">
@@ -23,6 +21,5 @@ export default function Home() {
         <About />
         <Contact />
       </div>
-    </MotionConfig>
   )
 }

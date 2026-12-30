@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { useReveal } from '../../hooks/useReveal'
 import { Link } from 'react-router-dom'
 import ProductImage from './ProductImage'
 import { buttonClass } from '../common/buttonClass'
@@ -12,17 +12,15 @@ export default function ProductCard({ product, index = 0 }) {
   ].filter(Boolean)
   const inStock = product.isActive && units.some((u) => u.available)
 
+  const ref = useReveal({ delay: (index % 3) * 0.12 })
+
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -6, transition: { duration: 0.2 } }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.12 }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-secondary hover:shadow-lg"
+    <article
+      ref={ref}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[translate,box-shadow,border-color] duration-300 hover:border-secondary hover:shadow-xl motion-safe:hover:-translate-y-1.5"
     >
       <div className="aspect-4/3 overflow-hidden">
-        <ProductImage src={product.image} alt={product.name} className="size-full transition-transform duration-300 group-hover:scale-105" />
+        <ProductImage src={product.image} alt={product.name} className="size-full transition duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-2" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <h3 className="text-xl font-extrabold">{product.name}</h3>
@@ -40,6 +38,6 @@ export default function ProductCard({ product, index = 0 }) {
         </p>
         <Link to={`/products/${product.slug}`} className={buttonClass('primary')}>View {product.category.toLowerCase()}</Link>
       </div>
-    </motion.article>
+    </article>
   )
 }

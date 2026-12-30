@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom'
-import { MotionConfig } from 'framer-motion'
 import { EmptyState } from '../../components/common/States'
 import ProductCard from '../../components/products/ProductCard'
 import ProductGallery from '../../components/products/ProductGallery'
@@ -29,11 +28,9 @@ export default function ProductDetails() {
       </div>
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-extrabold">Related products</h2>
-        <MotionConfig reducedMotion="user">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
-        </MotionConfig>
       </section>
     </div>
   )

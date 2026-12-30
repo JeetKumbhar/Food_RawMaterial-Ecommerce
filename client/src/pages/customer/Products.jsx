@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { MotionConfig } from 'framer-motion'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Select from '../../components/common/Select'
@@ -44,11 +43,9 @@ export default function Products() {
       </div>
       <h2 className="sr-only" aria-live="polite">{shown.length} products found</h2>
       {shown.length ? (
-        <MotionConfig reducedMotion="user">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
-        </MotionConfig>
       ) : (
         <EmptyState title="No products found" message="Try another name or category."
           action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory('all') }}>Clear search</Button>} />
