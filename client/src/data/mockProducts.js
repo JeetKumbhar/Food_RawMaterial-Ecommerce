@@ -18,6 +18,6 @@ export const mockProducts = [
     id: 'garlic-001', name: 'Fresh Garlic', slug: 'fresh-garlic', category: 'Garlic',
     description: 'Garlic bulbs for food businesses of any size.',
     image: '/images/garlic.webp', isActive: true,
-    pricing: { kg: unit(120), bag: unit(2800, { weightInKg: 25 }) },
+    pricing: { kg: unit(120), bag: unit(2800, { weightInKg: 25, available: false }) },
   },
 ]
