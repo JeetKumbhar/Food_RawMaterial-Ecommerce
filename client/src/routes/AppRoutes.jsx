@@ -7,11 +7,11 @@ import { About, Contact } from '../components/customer/HomeSections'
 import Home from '../pages/customer/Home'
 import ProductDetails from '../pages/customer/ProductDetails'
 import Products from '../pages/customer/Products'
+import Cart from '../pages/customer/Cart'
 import NotFound from '../pages/NotFound'
 import Placeholder from '../pages/Placeholder'
 
 const customer = [
-  ['/cart', 'Cart'],
   ['/checkout', 'Checkout'], ['/order-confirmation', 'Order confirmation'],
 ]
 
@@ -29,6 +29,7 @@ export default function AppRoutes() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:slug" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
         {customer.map(([path, title]) => (
           <Route key={path} path={path} element={<Placeholder title={title} />} />
         ))}

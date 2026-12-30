@@ -2,11 +2,14 @@ import { Outlet } from 'react-router-dom'
 import CustomerFooter from '../components/layout/CustomerFooter'
 import CustomerHeader from '../components/layout/CustomerHeader'
 import Container from '../components/layout/Container'
+import { useCart } from '../context/CartContext'
 
 export default function CustomerLayout() {
+  const { items } = useCart()
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <CustomerHeader />
+      <CustomerHeader cartCount={items.length} />
       <main className="flex-1">
         <Container className="py-8"><Outlet /></Container>
       </main>
