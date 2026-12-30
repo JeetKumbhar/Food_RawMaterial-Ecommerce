@@ -10,13 +10,15 @@ import Products from '../pages/customer/Products'
 import Cart from '../pages/customer/Cart'
 import Checkout from '../pages/customer/Checkout'
 import OrderConfirmation from '../pages/customer/OrderConfirmation'
+import RequireDemoLogin from '../components/admin/RequireDemoLogin'
+import Customers from '../pages/admin/Customers'
+import Dashboard from '../pages/admin/Dashboard'
+import Login from '../pages/admin/Login'
+import OrderDetails from '../pages/admin/OrderDetails'
+import Orders from '../pages/admin/Orders'
+import ProductManagement from '../pages/admin/ProductManagement'
 import NotFound from '../pages/NotFound'
 import Placeholder from '../pages/Placeholder'
-
-const admin = [
-  ['login', 'Admin login'], ['products', 'Product management'], ['orders', 'Orders'],
-  ['orders/:orderId', 'Order details'], ['customers', 'Customers'], ['settings', 'Settings'],
-]
 
 export default function AppRoutes() {
   return (
@@ -33,13 +35,18 @@ export default function AppRoutes() {
         <Route path="/preview" element={<ComponentPreview />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Placeholder title="Admin dashboard" />} />
-        <Route path="preview" element={<AdminPreview />} />
-        <Route path="*" element={<NotFound />} />
-        {admin.map(([path, title]) => (
-          <Route key={path} path={path} element={<Placeholder title={title} />} />
-        ))}
+      <Route path="/admin/login" element={<Login />} />
+      <Route element={<RequireDemoLogin />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="products" element={<ProductManagement />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:orderId" element={<OrderDetails />} />
+          <Route path="customers" element={<Customers />} />
+          <Route path="settings" element={<Placeholder title="Settings" />} />
+          <Route path="preview" element={<AdminPreview />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Route>
     </Routes>
   )

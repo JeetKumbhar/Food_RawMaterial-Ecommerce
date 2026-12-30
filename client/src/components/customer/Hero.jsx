@@ -1,9 +1,8 @@
-
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import ProductImage from '../products/ProductImage'
 import { buttonClass } from '../common/buttonClass'
-import { mockProducts } from '../../data/mockProducts'
+import { getProducts } from '../../services/productService'
 
 const positions = ['left-0 top-0 w-3/5', 'right-0 top-1/4 w-1/2', 'left-1/4 bottom-0 w-2/5']
 
@@ -21,7 +20,7 @@ export default function Hero() {
         </div>
       </div>
       <div className="relative mx-auto aspect-square w-full max-w-md">
-        {mockProducts.map((p, i) => (
+        {getProducts().slice(0, 3).map((p, i) => (
           <motion.div
             key={p.id}
             className={`absolute aspect-square ${positions[i]}`}

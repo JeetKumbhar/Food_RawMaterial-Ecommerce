@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import AdminNav from '../components/admin/AdminNav'
 import Logo from '../components/common/Logo'
+import { signOut } from '../services/adminService'
 
 export default function AdminLayout() {
   const drawer = useRef(null)
   const close = () => drawer.current?.close()
+  const navigate = useNavigate()
+  const logOut = () => {
+    signOut()
+    navigate('/admin/login')
+  }
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)')
@@ -36,6 +42,7 @@ export default function AdminLayout() {
           </button>
           <p className="font-semibold">Owner workspace (demo)</p>
           <Link to="/" className="ml-auto font-semibold text-primary underline">View store</Link>
+          <button type="button" onClick={logOut} className="min-h-11 font-semibold underline">Log out</button>
         </header>
         <main className="p-4 lg:p-8"><Outlet /></main>
       </div>

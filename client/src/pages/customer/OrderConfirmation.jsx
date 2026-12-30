@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import OrderSummary from '../../components/cart/OrderSummary'
 import { buttonClass } from '../../components/common/buttonClass'
 import { EmptyState } from '../../components/common/States'
-import { getOrders } from '../../services/orderService'
+import { getLatestPlacedOrder } from '../../services/orderService'
 
 export default function OrderConfirmation() {
-  const [order] = getOrders()
+  const order = getLatestPlacedOrder()
   const browse = <Link to="/products" className={buttonClass()}>Browse products</Link>
 
   if (!order) return <EmptyState title="No order yet" message="Place a demo order to see it here." action={browse} />

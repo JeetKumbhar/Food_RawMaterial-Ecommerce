@@ -1,21 +1,21 @@
 // Demo only: orders stay in this browser and are never sent anywhere
-const KEY = 'demo-orders'
-let memory = []
+import { mockOrders } from '../data/mockOrders'
+import { createStore } from './storage'
+
+// Holds orders placed in this browser, plus edited copies of sample orders
+const store = createStore('demo-orders', [])
+const isSample = (o) => o.orderNumber.startsWith('SAMPLE-')
 
 export function getOrders() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY))
-    return Array.isArray(data) ? data : memory
-  } catch {
-    return memory
-  }
+  const saved = store.read()
+  const untouched = mockOrders.filter((m) => !saved.some((s) => s.orderNumber === m.orderNumber))
+  return [...saved, ...untouched].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 }
 
+export const getOrder = (number) => getOrders().find((o) => o.orderNumber === number)
+export const getLatestPlacedOrder = () => getOrders().find((o) => !isSample(o))
+
 export function saveOrder(order) {
-  memory = [order, ...getOrders()]
-  try {
-    localStorage.setItem(KEY, JSON.stringify(memory))
-  } catch {
-    // Storage blocked: the order is kept until the page is closed
-  }
+  const rest = store.read().filter((o) => o.orderNumber !== order.orderNumber)
+  return store.write([order, ...rest])
 }

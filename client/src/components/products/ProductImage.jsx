@@ -5,7 +5,7 @@ import { cn } from '../../utils/cn'
 export default function ProductImage({ src, alt, className, lazy = true }) {
   const [failed, setFailed] = useState(false)
 
-  if (failed) {
+  if (failed || !src) {
     return (
       <div role="img" aria-label={alt} className={cn('grid place-items-center bg-line p-2 text-center text-sm font-semibold text-muted', className)}>
         {alt}
