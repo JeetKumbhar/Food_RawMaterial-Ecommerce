@@ -5,9 +5,11 @@ import Button from '../../components/common/Button'
 import { buttonClass } from '../../components/common/buttonClass'
 import { EmptyState } from '../../components/common/States'
 import { useCart } from '../../context/CartContext'
+import { useSettings } from '../../hooks/useSettings'
 import { formatCurrency } from '../../utils/formatCurrency'
 
 export default function Cart() {
+  const { deliveryMessage } = useSettings()
   const { items, subtotal, needsReview, clear, acceptChanges } = useCart()
   const [confirming, setConfirming] = useState(false)
 
@@ -31,7 +33,7 @@ export default function Cart() {
           <p className="flex justify-between gap-3 text-lg" aria-live="polite">
             <span>Subtotal</span><strong>{formatCurrency(subtotal)}</strong>
           </p>
-          <p className="text-sm text-muted">Delivery charges, if applicable, will be confirmed by our team after reviewing your delivery location.</p>
+          <p className="text-sm text-muted">{deliveryMessage}</p>
           {needsReview
             ? <><Button disabled>Proceed to checkout</Button><p className="text-sm text-danger">Review the marked items first.</p></>
             : <Link to="/checkout" className={buttonClass()}>Proceed to checkout</Link>}

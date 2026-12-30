@@ -1,6 +1,8 @@
+import { useSettings } from '../../hooks/useSettings'
 import { formatCurrency } from '../../utils/formatCurrency'
 
 export default function OrderSummary({ lines, subtotal }) {
+  const { deliveryMessage } = useSettings()
   return (
     <div className="flex flex-col gap-3">
       <ul className="divide-y divide-line">
@@ -21,7 +23,7 @@ export default function OrderSummary({ lines, subtotal }) {
         <div className="flex justify-between gap-3"><dt>Delivery charges</dt><dd>To be confirmed</dd></div>
         <div className="flex justify-between gap-3 text-lg font-extrabold"><dt>Amount before delivery</dt><dd>{formatCurrency(subtotal)}</dd></div>
       </dl>
-      <p className="text-sm text-muted">Delivery charges, if applicable, will be confirmed by our team after reviewing your delivery location.</p>
+      <p className="text-sm text-muted">{deliveryMessage}</p>
     </div>
   )
 }

@@ -1,7 +1,14 @@
 // Placeholder details. Replace with owner-approved information.
 export const mockSettings = {
   businessName: 'Your Business Name',
-  phone: 'Phone number to be added',
-  email: 'Email to be added',
-  address: 'Business address to be added',
+  logo: '',
+  phone: '',
+  email: '',
+  address: '',
+  contactHours: '',
+  deliveryMessage: 'Delivery charges, if applicable, will be confirmed by our team after reviewing your delivery location.',
+  currencyDisplay: 'symbol',
+  whatsappNumber: '',
+  whatsappEnabled: false,
+  newOrderAlerts: true,
 }

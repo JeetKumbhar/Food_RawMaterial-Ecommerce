@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import Button from '../common/Button'
 import Input from '../common/Input'
 import { useCart } from '../../context/CartContext'
+import { useSettings } from '../../hooks/useSettings'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { getUnits } from '../../utils/productUnits'
 
 export default function PurchasePanel({ product }) {
+  const { deliveryMessage } = useSettings()
   const units = getUnits(product)
   const [unitKey, setUnitKey] = useState(units.find((u) => u.available)?.key)
   const [quantity, setQuantity] = useState('1')
@@ -43,7 +45,7 @@ export default function PurchasePanel({ product }) {
             <span>Subtotal</span>
             <strong>{valid ? formatCurrency(count * unit.price) : '–'}</strong>
           </p>
-          <p className="text-sm text-muted">Delivery charges, if any, are not included. Our team will confirm them.</p>
+          <p className="text-sm text-muted">{deliveryMessage}</p>
         </>
       ) : (
         <p className="font-semibold text-danger">This product is currently unavailable.</p>

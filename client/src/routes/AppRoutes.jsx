@@ -18,7 +18,7 @@ import OrderDetails from '../pages/admin/OrderDetails'
 import Orders from '../pages/admin/Orders'
 import ProductManagement from '../pages/admin/ProductManagement'
 import NotFound from '../pages/NotFound'
-import Placeholder from '../pages/Placeholder'
+import Settings from '../pages/admin/Settings'
 
 export default function AppRoutes() {
   return (
@@ -43,7 +43,7 @@ export default function AppRoutes() {
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:orderId" element={<OrderDetails />} />
           <Route path="customers" element={<Customers />} />
-          <Route path="settings" element={<Placeholder title="Settings" />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="preview" element={<AdminPreview />} />
           <Route path="*" element={<NotFound />} />
         </Route>
