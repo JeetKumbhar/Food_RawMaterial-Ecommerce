@@ -8,12 +8,10 @@ import Home from '../pages/customer/Home'
 import ProductDetails from '../pages/customer/ProductDetails'
 import Products from '../pages/customer/Products'
 import Cart from '../pages/customer/Cart'
+import Checkout from '../pages/customer/Checkout'
+import OrderConfirmation from '../pages/customer/OrderConfirmation'
 import NotFound from '../pages/NotFound'
 import Placeholder from '../pages/Placeholder'
-
-const customer = [
-  ['/checkout', 'Checkout'], ['/order-confirmation', 'Order confirmation'],
-]
 
 const admin = [
   ['login', 'Admin login'], ['products', 'Product management'], ['orders', 'Orders'],
@@ -30,9 +28,8 @@ export default function AppRoutes() {
         <Route path="/products" element={<Products />} />
         <Route path="/products/:slug" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
-        {customer.map(([path, title]) => (
-          <Route key={path} path={path} element={<Placeholder title={title} />} />
-        ))}
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation" element={<OrderConfirmation />} />
         <Route path="/preview" element={<ComponentPreview />} />
         <Route path="*" element={<NotFound />} />
       </Route>
